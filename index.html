@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMod Nextbot Generator</title>
+    <style>
+        :root {
+            --github-black: #0d1117;
+            --github-gray: #161b22;
+            --github-border: #30363d;
+            --github-text: #c9d1d9;
+            --github-blue: #58a6ff;
+            --github-green: #3fb950;
+            --github-red: #ff7b72;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            background-color: var(--github-black);
+            color: var(--github-text);
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        
+        header {
+            background-color: var(--github-gray);
+            border-bottom: 1px solid var(--github-border);
+            padding: 16px 0;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .logo-icon {
+            background-color: var(--github-blue);
+            color: var(--github-black);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        main {
+            padding: 32px 0;
+        }
+        
+        .generator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .generator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-section, .preview-section {
+            background-color: var(--github-gray);
+            border: 1px solid var(--github-border);
+            border-radius: 6px;
+            padding: 24px;
+        }
+        
+        .form-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: var(--github-black);
+            border: 1px solid var(--github-border);
+            border-radius: 6px;
+            color: var(--github-text);
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox-group input {
+            margin: 0;
+        }
+        
+        .btn {
+            background-color: var(--github-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: #2ea043;
+        }
+        
+        .btn-download {
+            background-color: var(--github-blue);
+            margin-top: 16px;
+            width: 100%;
+        }
+        
+        .btn-download:hover {
+            background-color: #4a93e6;
+        }
+        
+        .preview-container {
+            border: 1px solid var(--github-border);
+            border-radius: 6px;
+            padding: 16px;
+            background-color: var(--github-black);
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nextbot-preview {
+            width: 200px;
+            height: 200px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            image-rendering: pixelated;
+        }
+        
+        .preview-info {
+            margin-top: 16px;
+            padding: 16px;
+            background-color: var(--github-black);
+            border-radius: 6px;
+            border: 1px solid var(--github-border);
+        }
+        
+        .preview-info h3 {
+            margin-top: 0;
+            font-size: 16px;
+        }
+        
+        .preview-info code {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            background-color: rgba(240, 246, 252, 0.15);
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px;
+            background-color: var(--github-green);
+            color: white;
+            border-radius: 6px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        footer {
+            border-top: 1px solid var(--github-border);
+            padding: 24px 0;
+            margin-top: 48px;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">NB</div>
+                    <h1>GMod Nextbot Generator</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>Create Custom Nextbot Add-on</h2>
+        <p>Fill out the form below to generate a custom Nextbot add-on for Garry's Mod. Your add-on will be ready to download and install.</p>
+        
+        <div class="generator-container">
+            <div class="form-section">
+                <h3 class="form-title">Nextbot Configuration</h3>
+                
+                <div class="form-group">
+                    <label for="nextbot-name">Nextbot Name</label>
+                    <input type="text" id="nextbot-name" placeholder="e.g., Scary Jeff">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nextbot-image">Image URL (for the Nextbot appearance)</label>
+                    <input type="text" id="nextbot-image" placeholder="https://example.com/image.png">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nextbot-speed">Movement Speed</label>
+                    <select id="nextbot-speed">
+                        <option value="slow">Slow (150 units)</option>
+                        <option value="normal" selected>Normal (250 units)</option>
+                        <option value="fast">Fast (350 units)</option>
+                        <option value="extreme">Extreme (500 units)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nextbot-health">Health Points</label>
+                    <input type="text" id="nextbot-health" value="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nextbot-damage">Damage per Attack</label>
+                    <input type="text" id="nextbot-damage" value="10">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nextbot-sound">Sound URL (chase sound)</label>
+                    <input type="text" id="nextbot-sound" placeholder="https://example.com/sound.mp3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nextbot-behavior">Behavior Type</label>
+                    <select id="nextbot-behavior">
+                        <option value="chase">Chase Players</option>
+                        <option value="wander">Wander Randomly</option>
+                        <option value="ambush">Ambush Players</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="nextbot-jumpscare">
+                        <label for="nextbot-jumpscare">Include Jumpscare</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="nextbot-spawn">
+                        <label for="nextbot-spawn">Spawn in Dark Areas</label>
+                    </div>
+                </div>
+                
+                <button class="btn" id="generate-btn">Generate Nextbot</button>
+            </div>
+            
+            <div class="preview-section">
+                <h3 class="form-title">Nextbot Preview</h3>
+                
+                <div class="preview-container">
+                    <div class="nextbot-preview" id="nextbot-visual"></div>
+                </div>
+                
+                <div class="preview-info">
+                    <h3>Generated Files:</h3>
+                    <p><code>lua/entities/nextbot_<span id="preview-filename">custom</span>.lua</code></p>
+                    <p><code>materials/nextbots/<span id="preview-filename2">custom</span>.vmt</code></p>
+                    <p><code>sound/nextbots/<span id="preview-filename3">custom</span>/chase.mp3</code></p>
+                </div>
+                
+                <button class="btn btn-download" id="download-btn" disabled>Download Add-on</button>
+            </div>
+        </div>
+    </main>
+    
+    <div class="notification" id="notification">
+        Nextbot add-on generated successfully!
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>This tool generates custom Nextbot add-ons for Garry's Mod. Generated content may require additional setup in GMod.</p>
+            <p>Note: This is a fan-made tool and is not affiliated with Facepunch Studios or Valve.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generate-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const notification = document.getElementById('notification');
+            const nextbotVisual = document.getElementById('nextbot-visual');
+            
+            // Default nextbot image (a simple silhouette)
+            nextbotVisual.style.backgroundColor = '#222';
+            nextbotVisual.style.boxShadow = '0 0 10px rgba(255, 0, 0, 0.5)';
+            
+            generateBtn.addEventListener('click', function() {
+                const name = document.getElementById('nextbot-name').value || 'CustomNextbot';
+                const imageUrl = document.getElementById('nextbot-image').value;
+                
+                // Update filename previews
+                const filename = name.toLowerCase().replace(/\s+/g, '_');
+                document.querySelectorAll('#preview-filename, #preview-filename2, #preview-filename3').forEach(el => {
+                    el.textContent = filename;
+                });
+                
+                // Update visual preview
+                if (imageUrl) {
+                    nextbotVisual.style.backgroundImage = `url('${imageUrl}')`;
+                    nextbotVisual.style.backgroundColor = 'transparent';
+                } else {
+                    nextbotVisual.style.backgroundImage = 'none';
+                    nextbotVisual.style.backgroundColor = '#222';
+                }
+                
+                // Enable download button
+                downloadBtn.disabled = false;
+                
+                // Show notification
+                notification.textContent = `${name} Nextbot generated successfully!`;
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            });
+            
+            downloadBtn.addEventListener('click', function() {
+                const name = document.getElementById('nextbot-name').value || 'CustomNextbot';
+                const speed = document.getElementById('nextbot-speed').value;
+                const health = document.getElementById('nextbot-health').value;
+                const damage = document.getElementById('nextbot-damage').value;
+                const behavior = document.getElementById('nextbot-behavior').value;
+                const hasJumpscare = document.getElementById('nextbot-jumpscare').checked;
+                const spawnInDark = document.getElementById('nextbot-spawn').checked;
+                
+                // Create a zip file with the generated add-on
+                // This is a simplified version - in a real implementation, you would use a library like JSZip
+                
+                alert(`Downloading ${name} Nextbot add-on!\n\nThis would normally generate:\n- Lua entity file\n- Material file\n- Sound file\n- Addon information file`);
+                
+                // In a real implementation, this would trigger an actual download
+                // For this example, we'll just show another notification
+                notification.textContent = `${name} add-on downloaded!`;
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>
